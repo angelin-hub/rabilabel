@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
-import { FiUpload, FiSave, FiPlus, FiTrash2, FiToggleLeft, FiToggleRight, FiImage } from "react-icons/fi";
+import { FiUpload, FiSave, FiPlus, FiTrash2, FiToggleLeft, FiToggleRight, FiImage, FiEdit2 } from "react-icons/fi";
 
 const DEFAULT_BANNER = {
   title: "",
@@ -26,8 +26,15 @@ export default function AdminBrandClient() {
   const [bannerImageDataUrl, setBannerImageDataUrl] = useState(null);
   const [addingBanner, setAddingBanner] = useState(false);
 
+  // Edit banner state
+  const [editingBanner, setEditingBanner] = useState(null); // banner object being edited
+  const [editImagePreview, setEditImagePreview] = useState(null);
+  const [editImageDataUrl, setEditImageDataUrl] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+
   const logoFileRef = useRef(null);
   const bannerFileRef = useRef(null);
+  const editBannerFileRef = useRef(null);
 
   useEffect(() => {
     fetch("/api/brand", { credentials: "include" })
@@ -158,6 +165,50 @@ export default function AdminBrandClient() {
     }
   };
 
+  const handleEditBannerImageFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setEditImagePreview(ev.target?.result);
+      setEditImageDataUrl(ev.target?.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const startEditBanner = (banner) => {
+    setEditingBanner({ ...banner });
+    setEditImagePreview(banner.imageUrl || null);
+    setEditImageDataUrl(null);
+    setShowBannerForm(false); // close add form if open
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingBanner) return;
+    setSavingEdit(true);
+    try {
+      const payload = { ...editingBanner };
+      if (editImageDataUrl) payload.imageDataUrl = editImageDataUrl;
+      const r = await fetch(`/api/brand/banners/${editingBanner._id}`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error);
+      setSettings(data.settings);
+      setEditingBanner(null);
+      setEditImagePreview(null);
+      setEditImageDataUrl(null);
+      toast.success("Banner updated! ✨");
+    } catch (err) {
+      toast.error("Failed to update banner: " + err.message);
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const resetBannerForm = () => {
     setShowBannerForm(false);
     setNewBanner({ ...DEFAULT_BANNER });
@@ -223,6 +274,13 @@ export default function AdminBrandClient() {
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
                 <button
+                  onClick={() => startEditBanner(banner)}
+                  className="text-blush-400 hover:text-blush-600 transition-colors"
+                  title="Edit banner"
+                >
+                  <FiEdit2 size={15} />
+                </button>
+                <button
                   onClick={() => handleToggleBanner(banner)}
                   className={`transition-colors ${banner.active ? "text-green-500" : "text-gray-300"}`}
                   title={banner.active ? "Visible — click to hide" : "Hidden — click to show"}
@@ -236,6 +294,77 @@ export default function AdminBrandClient() {
             </div>
           ))}
         </div>
+
+        {/* Edit banner form */}
+        {editingBanner && (
+          <div className="border border-blush-300 rounded-2xl p-4 flex flex-col gap-4 bg-blush-50/50">
+            <div className="flex items-center justify-between">
+              <p className="font-semibold text-sm text-charcoal flex items-center gap-1.5"><FiEdit2 size={14} /> Edit Banner</p>
+              <button onClick={() => setEditingBanner(null)} className="text-xs text-gray-400 hover:text-gray-600">Cancel</button>
+            </div>
+
+            {/* Image upload */}
+            <div>
+              <label className="admin-label">Banner Image</label>
+              <div
+                onClick={() => editBannerFileRef.current?.click()}
+                className="relative cursor-pointer rounded-xl overflow-hidden border-2 border-dashed border-blush-200 hover:border-blush-400 transition-all bg-white"
+                style={{ aspectRatio: "16/5" }}
+              >
+                {editImagePreview ? (
+                  <img src={editImagePreview} alt="Preview" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-gray-400">
+                    <FiUpload size={24} />
+                    <p className="text-sm">Click to change image</p>
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-black/30 opacity-0 hover:opacity-100 flex items-center justify-center transition-all">
+                  <span className="text-white text-sm font-medium flex items-center gap-1.5"><FiUpload size={14} /> Change Image</span>
+                </div>
+              </div>
+              <input ref={editBannerFileRef} type="file" accept="image/*" className="hidden" onChange={handleEditBannerImageFile} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2">
+                <label className="admin-label">Title</label>
+                <input type="text" value={editingBanner.title || ""} onChange={(e) => setEditingBanner((p) => ({ ...p, title: e.target.value }))} className="admin-input" placeholder="Banner title" />
+              </div>
+              <div className="col-span-2">
+                <label className="admin-label">Subtitle</label>
+                <input type="text" value={editingBanner.subtitle || ""} onChange={(e) => setEditingBanner((p) => ({ ...p, subtitle: e.target.value }))} className="admin-input" placeholder="Subtitle" />
+              </div>
+              <div>
+                <label className="admin-label">Button Text</label>
+                <input type="text" value={editingBanner.buttonText || ""} onChange={(e) => setEditingBanner((p) => ({ ...p, buttonText: e.target.value }))} className="admin-input" placeholder="Shop Now" />
+              </div>
+              <div>
+                <label className="admin-label">Button Link</label>
+                <input type="text" value={editingBanner.buttonLink || ""} onChange={(e) => setEditingBanner((p) => ({ ...p, buttonLink: e.target.value }))} className="admin-input" placeholder="/shop" />
+              </div>
+              <div className="col-span-2">
+                <label className="admin-label">Text Color</label>
+                <div className="flex gap-3 items-center">
+                  <input type="color" value={editingBanner.textColor || "#ffffff"} onChange={(e) => setEditingBanner((p) => ({ ...p, textColor: e.target.value }))} className="w-10 h-9 rounded cursor-pointer border border-gray-200" />
+                  <div className="flex gap-2">
+                    {["#ffffff", "#1a1a1a", "#be185d", "#92400e", "#166534", "#5b21b6"].map((c) => (
+                      <button key={c} onClick={() => setEditingBanner((p) => ({ ...p, textColor: c }))}
+                        className="w-6 h-6 rounded-full border-2 transition-all"
+                        style={{ backgroundColor: c, borderColor: editingBanner.textColor === c ? "#f9a8c9" : "#e5e7eb", transform: editingBanner.textColor === c ? "scale(1.2)" : "scale(1)" }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button onClick={handleSaveEdit} disabled={savingEdit} className="btn-primary text-sm gap-1.5 w-full">
+              <FiSave size={14} />
+              {savingEdit ? "Saving…" : "Save Changes"}
+            </button>
+          </div>
+        )}
 
         {/* Add banner form */}
         {showBannerForm && (
