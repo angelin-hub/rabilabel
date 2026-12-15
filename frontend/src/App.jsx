@@ -23,6 +23,7 @@ import AdminOrdersClient from "@/components/admin/AdminOrdersClient";
 import AdminEnquiriesClient from "@/components/admin/AdminEnquiriesClient";
 import AdminReviewsClient from "@/components/admin/AdminReviewsClient";
 import AdminBrandClient from "@/components/admin/AdminBrandClient";
+import AdminNotificationsClient from "@/components/admin/AdminNotificationsClient";
 
 function AdminProtected({ children }) {
   return (
@@ -137,6 +138,14 @@ export default function App() {
             element={
               <AdminProtected>
                 <AdminBrandClient />
+              </AdminProtected>
+            }
+          />
+          <Route
+            path="/admin/notifications"
+            element={
+              <AdminProtected>
+                <AdminNotificationsClient />
               </AdminProtected>
             }
           />

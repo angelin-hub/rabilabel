@@ -15,6 +15,7 @@ import {
   FiX,
   FiExternalLink,
   FiStar,
+  FiBell,
 } from "react-icons/fi";
 
 const navItems = [
@@ -25,6 +26,7 @@ const navItems = [
   { href: "/admin/orders", label: "Orders", icon: FiShoppingCart },
   { href: "/admin/enquiries", label: "Enquiries", icon: FiMessageSquare },
   { href: "/admin/reviews", label: "Reviews", icon: FiStar },
+  { href: "/admin/notifications", label: "Notifications", icon: FiBell },
   { href: "/admin/brand", label: "Brand Settings", icon: FiSettings },
 ];
 

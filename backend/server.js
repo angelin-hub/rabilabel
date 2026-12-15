@@ -19,6 +19,7 @@ const enquiryRoutes = require("./routes/enquiries");
 const reviewRoutes = require("./routes/reviews");
 const brandRoutes = require("./routes/brand");
 const systemRoutes = require("./routes/system");
+const notificationRoutes = require("./routes/notifications");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -51,6 +52,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/enquiries", enquiryRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/brand", brandRoutes);
+app.use("/api/notifications", notificationRoutes);
 app.use("/api", systemRoutes);
 
 app.listen(PORT, () => {
