@@ -41,7 +41,7 @@ export default function ProductCard({ product }) {
               <img
                 src={mainImage}
                 alt={product.images[0]?.alt || product.name}
-                className={`w-full h-full object-cover transition-all duration-500 ${
+                className={`w-full h-full object-contain transition-all duration-500 ${
                   hovered && secondImage ? "opacity-0" : "opacity-100"
                 }`}
               />
@@ -49,7 +49,7 @@ export default function ProductCard({ product }) {
                 <img
                   src={secondImage}
                   alt={product.name}
-                  className={`w-full h-full object-cover transition-all duration-500 absolute inset-0 ${
+                  className={`w-full h-full object-contain transition-all duration-500 absolute inset-0 ${
                     hovered ? "opacity-100" : "opacity-0"
                   }`}
                 />
@@ -77,34 +77,34 @@ export default function ProductCard({ product }) {
         </div>
       </Link>
 
-      <div className="p-4 flex flex-col gap-3">
+      <div className="p-3 flex flex-col gap-2">
         <Link to={`/shop/${productId}`}>
-          <h3 className="font-semibold text-charcoal text-sm leading-snug hover:text-blush-500 transition-colors line-clamp-2">
+          <h3 className="font-semibold text-charcoal text-xs leading-snug hover:text-blush-500 transition-colors line-clamp-2">
             {product.name}
           </h3>
         </Link>
 
-        <span className="text-xs font-mono text-gray-400 bg-gray-100 px-2 py-0.5 rounded-md w-fit tracking-wider">
+        <span className="text-[10px] font-mono text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded w-fit tracking-wider">
           {product.code || getProductCode(productId)}
         </span>
 
-        <div className="flex items-center justify-between">
-          <span className="font-display text-lg font-bold text-blush-500">
+        <div className="flex items-center justify-between flex-wrap gap-1">
+          <span className="font-display text-base font-bold text-blush-500">
             {formatPrice(product.price)}
           </span>
           {sizes.length > 0 && (
             <div className="flex gap-1 flex-wrap justify-end">
-              {sizes.slice(0, 3).map((s) => (
+              {sizes.slice(0, 2).map((s) => (
                 <span
                   key={s}
-                  className="text-xs px-1.5 py-0.5 rounded bg-blush-50 text-blush-400 font-medium"
+                  className="text-[10px] px-1 py-0.5 rounded bg-blush-50 text-blush-400 font-medium"
                 >
                   {s}
                 </span>
               ))}
-              {sizes.length > 3 && (
-                <span className="text-xs px-1.5 py-0.5 rounded bg-blush-50 text-blush-400 font-medium">
-                  +{sizes.length - 3}
+              {sizes.length > 2 && (
+                <span className="text-[10px] px-1 py-0.5 rounded bg-blush-50 text-blush-400 font-medium">
+                  +{sizes.length - 2}
                 </span>
               )}
             </div>
@@ -112,45 +112,48 @@ export default function ProductCard({ product }) {
         </div>
 
         {colors.length > 0 && (
-          <div className="flex gap-1.5 items-center flex-wrap">
-            <span className="text-xs text-gray-400">Colors:</span>
-            {colors.map((c) => (
-              <span key={c} className="text-xs text-gray-500 font-medium">
+          <div className="flex gap-1 items-center flex-wrap">
+            <span className="text-[10px] text-gray-400">Colors:</span>
+            {colors.slice(0, 2).map((c) => (
+              <span key={c} className="text-[10px] text-gray-500 font-medium">
                 {c}
               </span>
             ))}
           </div>
         )}
 
-        <div className="flex gap-2 mt-1">
+        <div className="flex flex-col gap-1.5 mt-1">
           <a
             href={product.inStock ? whatsappUrl : "#"}
             target={product.inStock ? "_blank" : undefined}
             rel="noreferrer"
             onClick={!product.inStock ? (e) => e.preventDefault() : undefined}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
+            className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
               product.inStock
                 ? "bg-green-500 text-white hover:bg-green-600 active:scale-95"
                 : "bg-gray-100 text-gray-400 cursor-not-allowed"
             }`}
           >
-            <FaWhatsapp size={14} />
-            {product.inStock ? "Order" : "Sold Out"}
+            <FaWhatsapp size={13} />
+            {product.inStock ? "WhatsApp Order" : "Sold Out"}
           </a>
-          <Link
-            to={`/shop/${productId}`}
-            className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-blush-50 text-blush-500 hover:bg-blush-100 transition-all duration-200 text-xs font-semibold active:scale-95"
-          >
-            View
-          </Link>
-          <a
-            href={instagramDMUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-blush-50 text-blush-500 hover:bg-blush-100 transition-all duration-200 text-xs font-semibold active:scale-95"
-          >
-            <FiInstagram size={14} />
-          </a>
+          <div className="flex gap-1.5">
+            <Link
+              to={`/shop/${productId}`}
+              className="flex-1 flex items-center justify-center py-2 rounded-xl bg-blush-50 text-blush-500 hover:bg-blush-100 transition-all duration-200 text-xs font-semibold active:scale-95"
+            >
+              View
+            </Link>
+            <a
+              href={instagramDMUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-xl bg-blush-50 text-blush-500 hover:bg-blush-100 transition-all duration-200 text-xs font-semibold active:scale-95"
+            >
+              <FiInstagram size={13} />
+              <span>DM</span>
+            </a>
+          </div>
         </div>
       </div>
     </div>

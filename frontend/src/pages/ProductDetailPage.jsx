@@ -125,25 +125,25 @@ export default function ProductDetailPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14">
           <div className="flex flex-col gap-3">
-            <div className="relative aspect-square rounded-3xl overflow-hidden bg-blush-50 shadow-card group">
+            <div className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-blush-50 shadow-card group">
               {hasImages ? (
                 <>
                   <img
                     src={product.images[selectedImage].url}
                     alt={product.images[selectedImage].alt || product.name}
-                    className="w-full h-full object-cover transition-all duration-500"
+                    className="w-full h-full object-contain transition-all duration-500"
                   />
                   {product.images.length > 1 && (
                     <>
                       <button
                         onClick={prevImage}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-soft opacity-0 group-hover:opacity-100 transition-all hover:bg-white hover:scale-110"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-soft md:opacity-0 md:group-hover:opacity-100 transition-all hover:bg-white hover:scale-110"
                       >
                         <FiChevronLeft size={20} />
                       </button>
                       <button
                         onClick={nextImage}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-soft opacity-0 group-hover:opacity-100 transition-all hover:bg-white hover:scale-110"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-soft md:opacity-0 md:group-hover:opacity-100 transition-all hover:bg-white hover:scale-110"
                       >
                         <FiChevronRight size={20} />
                       </button>
@@ -195,7 +195,7 @@ export default function ProductDetailPage() {
                     <img
                       src={img.url}
                       alt={img.alt || `Photo ${i + 1}`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   </button>
                 ))}

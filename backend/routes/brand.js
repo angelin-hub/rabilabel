@@ -62,4 +62,53 @@ router.put("/", requireAdmin, async (req, res) => {
   }
 });
 
+// Add a banner
+router.post("/banners", requireAdmin, async (req, res) => {
+  try {
+    await connectDB();
+    const banner = req.body || {};
+    const settings = await BrandSettings.findOneAndUpdate(
+      {},
+      { $push: { banners: banner } },
+      { new: true, upsert: true }
+    );
+    return res.json({ settings: settings.toObject() });
+  } catch (err) {
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
+// Update a banner
+router.put("/banners/:bannerId", requireAdmin, async (req, res) => {
+  try {
+    await connectDB();
+    const { bannerId } = req.params;
+    const update = req.body || {};
+    const settings = await BrandSettings.findOneAndUpdate(
+      { "banners._id": bannerId },
+      { $set: { "banners.$": { ...update, _id: bannerId } } },
+      { new: true }
+    );
+    return res.json({ settings: settings.toObject() });
+  } catch (err) {
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
+// Delete a banner
+router.delete("/banners/:bannerId", requireAdmin, async (req, res) => {
+  try {
+    await connectDB();
+    const { bannerId } = req.params;
+    const settings = await BrandSettings.findOneAndUpdate(
+      {},
+      { $pull: { banners: { _id: bannerId } } },
+      { new: true }
+    );
+    return res.json({ settings: settings.toObject() });
+  } catch (err) {
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
 module.exports = router;

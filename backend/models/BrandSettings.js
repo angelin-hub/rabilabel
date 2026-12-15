@@ -1,5 +1,18 @@
 const mongoose = require("mongoose");
 
+const BannerSchema = new mongoose.Schema({
+  title: { type: String, default: "" },
+  subtitle: { type: String, default: "" },
+  emoji: { type: String, default: "🎉" },
+  buttonText: { type: String, default: "Shop Now" },
+  buttonLink: { type: String, default: "/shop" },
+  bgFrom: { type: String, default: "#fce7f3" },
+  bgTo: { type: String, default: "#fdf2f8" },
+  textColor: { type: String, default: "#be185d" },
+  active: { type: Boolean, default: true },
+  order: { type: Number, default: 0 },
+});
+
 const BrandSettingsSchema = new mongoose.Schema(
   {
     logoUrl: { type: String, default: null },
@@ -28,6 +41,7 @@ const BrandSettingsSchema = new mongoose.Schema(
       type: String,
       default: "Contact us for delivery charges",
     },
+    banners: { type: [BannerSchema], default: [] },
   },
   { timestamps: true }
 );
