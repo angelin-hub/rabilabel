@@ -28,6 +28,7 @@ export default function ProductCard({ product }) {
     productId,
     product.code
   );
+  const instagramDMUrl = buildInstagramDMUrl("rabi._.label");
   const { addItem } = useCart();
 
   const handleAddToCart = (e) => {
