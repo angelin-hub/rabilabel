@@ -35,8 +35,8 @@ function AdminProtected({ children }) {
 export default function App() {
   return (
     <AuthProvider>
-      <CartProvider>
       <BrowserRouter>
+        <CartProvider>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/shop" element={<ShopPage />} />
@@ -157,8 +157,8 @@ export default function App() {
             },
           }}
         />
+        </CartProvider>
       </BrowserRouter>
-      </CartProvider>
     </AuthProvider>
   );
 }
