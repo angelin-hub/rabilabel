@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "@/context/AuthContext";
+import { CartProvider } from "@/context/CartContext";
+import CartPage from "@/pages/CartPage";
 import HomePage from "@/pages/HomePage";
 import ShopPage from "@/pages/ShopPage";
 import ProductDetailPage from "@/pages/ProductDetailPage";
@@ -33,11 +35,13 @@ function AdminProtected({ children }) {
 export default function App() {
   return (
     <AuthProvider>
+      <CartProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/shop" element={<ShopPage />} />
           <Route path="/shop/:id" element={<ProductDetailPage />} />
+          <Route path="/cart" element={<CartPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/videos" element={<VideosPage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -154,6 +158,7 @@ export default function App() {
           }}
         />
       </BrowserRouter>
+      </CartProvider>
     </AuthProvider>
   );
 }

@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
-import { FiInstagram, FiShoppingBag } from "react-icons/fi";
+import { FiInstagram, FiShoppingBag, FiShoppingCart } from "react-icons/fi";
 import { formatPrice, buildWhatsAppUrl, buildInstagramDMUrl, parseJsonArray, getProductCode } from "@/lib/utils";
 import Badge from "@/components/ui/Badge";
+import { useCart } from "@/context/CartContext";
+import toast from "react-hot-toast";
 
 function getProductId(product) {
   return String(product._id || product.id || "");
@@ -26,7 +28,14 @@ export default function ProductCard({ product }) {
     productId,
     product.code
   );
-  const instagramDMUrl = buildInstagramDMUrl("rabi._.label");
+  const { addItem } = useCart();
+
+  const handleAddToCart = (e) => {
+    e.preventDefault();
+    if (!product.inStock) return;
+    addItem(product);
+    toast.success(`${product.name} added to cart! 🛒`);
+  };
 
   return (
     <div
@@ -123,20 +132,34 @@ export default function ProductCard({ product }) {
         )}
 
         <div className="flex flex-col gap-1.5 mt-1">
-          <a
-            href={product.inStock ? whatsappUrl : "#"}
-            target={product.inStock ? "_blank" : undefined}
-            rel="noreferrer"
-            onClick={!product.inStock ? (e) => e.preventDefault() : undefined}
-            className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
-              product.inStock
-                ? "bg-green-500 text-white hover:bg-green-600 active:scale-95"
-                : "bg-gray-100 text-gray-400 cursor-not-allowed"
-            }`}
-          >
-            <FaWhatsapp size={13} />
-            {product.inStock ? "WhatsApp Order" : "Sold Out"}
-          </a>
+          <div className="flex gap-1.5">
+            <a
+              href={product.inStock ? whatsappUrl : "#"}
+              target={product.inStock ? "_blank" : undefined}
+              rel="noreferrer"
+              onClick={!product.inStock ? (e) => e.preventDefault() : undefined}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
+                product.inStock
+                  ? "bg-green-500 text-white hover:bg-green-600 active:scale-95"
+                  : "bg-gray-100 text-gray-400 cursor-not-allowed"
+              }`}
+            >
+              <FaWhatsapp size={13} />
+              {product.inStock ? "WhatsApp" : "Sold Out"}
+            </a>
+            <button
+              onClick={handleAddToCart}
+              disabled={!product.inStock}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
+                product.inStock
+                  ? "bg-blush-500 text-white hover:bg-blush-600 active:scale-95"
+                  : "bg-gray-100 text-gray-400 cursor-not-allowed"
+              }`}
+            >
+              <FiShoppingCart size={13} />
+              Add to Cart
+            </button>
+          </div>
           <div className="flex gap-1.5">
             <Link
               to={`/shop/${productId}`}

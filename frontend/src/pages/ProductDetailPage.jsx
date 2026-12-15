@@ -9,9 +9,12 @@ import {
   FiInstagram,
   FiArrowLeft,
   FiShoppingBag,
+  FiShoppingCart,
   FiChevronLeft,
   FiChevronRight,
 } from "react-icons/fi";
+import { useCart } from "@/context/CartContext";
+import toast from "react-hot-toast";
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -108,6 +111,13 @@ export default function ProductDetailPage() {
   const instagramDMUrl = buildInstagramDMUrl("rabi._.label");
   const productCode = product.code || getProductCode(product._id);
   const hasImages = product.images && product.images.length > 0;
+
+  const { addItem } = useCart();
+  const handleAddToCart = () => {
+    if (!product.inStock) return;
+    addItem(product, selectedSize, selectedColor);
+    toast.success(`Added to cart! 🛒`, { icon: "🛍️" });
+  };
 
   return (
     <PublicLayout>
@@ -326,6 +336,18 @@ export default function ProductDetailPage() {
             )}
 
             <div className="flex flex-col gap-3 pt-2">
+              <button
+                onClick={handleAddToCart}
+                disabled={!product.inStock}
+                className={`w-full flex items-center justify-center gap-3 py-4 rounded-2xl text-base font-bold transition-all shadow-lg ${
+                  product.inStock
+                    ? "bg-blush-500 text-white hover:bg-blush-600 active:scale-[0.98]"
+                    : "bg-gray-100 text-gray-400 cursor-not-allowed"
+                }`}
+              >
+                <FiShoppingCart size={22} />
+                {product.inStock ? "Add to Cart" : "Currently Unavailable"}
+              </button>
               <a
                 href={product.inStock ? whatsappUrl : "#"}
                 target={product.inStock ? "_blank" : undefined}
@@ -340,9 +362,7 @@ export default function ProductDetailPage() {
                 }`}
               >
                 <FaWhatsapp size={22} />
-                {product.inStock
-                  ? "Order via WhatsApp"
-                  : "Currently Unavailable"}
+                {product.inStock ? "Order via WhatsApp" : "Currently Unavailable"}
               </a>
               <a
                 href={instagramDMUrl}

@@ -6,6 +6,46 @@ const { requireAdmin } = require("../middleware/auth");
 
 const router = express.Router();
 
+// ── PUBLIC: customers place orders from the website cart ──
+router.post("/public", async (req, res) => {
+  try {
+    await connectDB();
+    const { customerName, phone, address, notes, items } = req.body || {};
+
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: "Order must have at least one item" });
+    }
+    if (!phone) {
+      return res.status(400).json({ error: "Phone number is required" });
+    }
+
+    const sanitizedItems = items.map((i) => ({
+      productId: String(i.productId || ""),
+      productName: String(i.productName || ""),
+      size: String(i.size || ""),
+      color: String(i.color || ""),
+      quantity: Math.max(1, parseInt(i.quantity) || 1),
+      price: Math.max(0, parseFloat(i.price) || 0),
+    }));
+
+    const order = await Order.create({
+      customerName: String(customerName || ""),
+      phone: String(phone || ""),
+      address: String(address || ""),
+      notes: String(notes || ""),
+      channel: "website",
+      status: "pending",
+      items: sanitizedItems,
+    });
+
+    return res.status(201).json({ order: order.toObject() });
+  } catch (err) {
+    console.error("Public order error:", err);
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
+// ── ADMIN routes below ──
 router.use(requireAdmin);
 
 router.get("/", async (_req, res) => {

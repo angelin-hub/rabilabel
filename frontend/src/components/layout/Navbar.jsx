@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { FiMenu, FiX, FiShoppingBag, FiInstagram, FiSearch } from "react-icons/fi";
+import { FiMenu, FiX, FiShoppingBag, FiInstagram, FiSearch, FiShoppingCart } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
+import { useCart } from "@/context/CartContext";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -21,6 +22,7 @@ export default function Navbar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const searchRef = useRef(null);
+  const { totalItems } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -123,14 +125,31 @@ export default function Navbar() {
             >
               <FaWhatsapp size={20} />
             </a>
+            {/* Cart icon */}
+            <Link to="/cart" className="relative p-2 rounded-full text-blush-400 hover:text-blush-600 hover:bg-blush-50 transition-all" aria-label="Cart">
+              <FiShoppingCart size={20} />
+              {totalItems > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-blush-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                  {totalItems > 9 ? "9+" : totalItems}
+                </span>
+              )}
+            </Link>
             <Link to="/shop" className="btn-primary text-sm py-2 px-5">
               <FiShoppingBag size={16} />
               Shop Now
             </Link>
           </div>
 
-          {/* Mobile: search icon + hamburger */}
-          <div className="md:hidden flex items-center gap-2">
+          {/* Mobile: search icon + cart + hamburger */}
+          <div className="md:hidden flex items-center gap-1">
+            <Link to="/cart" className="relative p-2 rounded-full text-charcoal hover:bg-blush-50 transition-all" aria-label="Cart">
+              <FiShoppingCart size={20} />
+              {totalItems > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-blush-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                  {totalItems > 9 ? "9+" : totalItems}
+                </span>
+              )}
+            </Link>
             <button
               onClick={() => setSearchOpen(!searchOpen)}
               className="p-2 rounded-full text-charcoal hover:bg-blush-50 transition-all"
