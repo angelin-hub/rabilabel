@@ -28,69 +28,58 @@ export default function BannerCarousel() {
 
   if (banners.length === 0) return null;
 
+  const banner = banners[current];
+
   return (
     <div
-      className="relative w-full overflow-hidden bg-gray-100"
-      style={{ aspectRatio: "16/6" }}
+      className="hero-banner"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Slides */}
-      {banners.map((banner, i) => (
-        <div
-          key={banner._id || i}
-          className="absolute inset-0 transition-opacity duration-700"
-          style={{ opacity: i === current ? 1 : 0, zIndex: i === current ? 1 : 0 }}
-        >
-          {/* Full width image */}
-          <img
-            src={banner.imageUrl}
-            alt={banner.title || `Banner ${i + 1}`}
-            className="w-full h-full object-cover"
-          />
+      {/* Image */}
+      <img
+        src={banner.imageUrl}
+        alt={banner.title || "Banner"}
+        key={banner._id || current}
+      />
 
-          {/* Text overlay — right side like reference */}
-          {(banner.title || banner.subtitle || banner.buttonText) && (
-            <div className="absolute inset-0 flex items-center justify-end">
-              <div
-                className="mr-6 sm:mr-14 lg:mr-24 max-w-[45%] sm:max-w-xs flex flex-col gap-2 sm:gap-3 text-right"
+      {/* Text overlay */}
+      {(banner.title || banner.subtitle || banner.buttonText) && (
+        <div className="absolute inset-0 flex items-center justify-end pointer-events-none">
+          <div
+            className="mr-6 sm:mr-14 lg:mr-24 max-w-[45%] sm:max-w-xs flex flex-col gap-2 sm:gap-3 text-right pointer-events-auto"
+            style={{ color: banner.textColor || "#ffffff" }}
+          >
+            {banner.title && (
+              <h2
+                className="font-display text-xl sm:text-3xl lg:text-5xl font-bold leading-tight drop-shadow-lg"
                 style={{ color: banner.textColor || "#ffffff" }}
               >
-                {banner.title && (
-                  <h2
-                    className="font-display text-xl sm:text-3xl lg:text-5xl font-bold leading-tight drop-shadow-lg"
-                    style={{ color: banner.textColor || "#ffffff" }}
-                  >
-                    {banner.title}
-                  </h2>
-                )}
-                {banner.subtitle && (
-                  <p
-                    className="text-xs sm:text-sm lg:text-base opacity-90 drop-shadow"
-                    style={{ color: banner.textColor || "#ffffff" }}
-                  >
-                    {banner.subtitle}
-                  </p>
-                )}
-                {banner.buttonText && (
-                  <div className="flex justify-end mt-1">
-                    <Link
-                      to={banner.buttonLink || "/shop"}
-                      className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
-                      style={{
-                        backgroundColor: banner.textColor || "#ffffff",
-                        color: "#1a1a1a",
-                      }}
-                    >
-                      {banner.buttonText} →
-                    </Link>
-                  </div>
-                )}
+                {banner.title}
+              </h2>
+            )}
+            {banner.subtitle && (
+              <p
+                className="text-xs sm:text-sm lg:text-base opacity-90 drop-shadow"
+                style={{ color: banner.textColor || "#ffffff" }}
+              >
+                {banner.subtitle}
+              </p>
+            )}
+            {banner.buttonText && (
+              <div className="flex justify-end mt-1">
+                <Link
+                  to={banner.buttonLink || "/shop"}
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
+                  style={{ backgroundColor: banner.textColor || "#ffffff", color: "#1a1a1a" }}
+                >
+                  {banner.buttonText} →
+                </Link>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      ))}
+      )}
 
       {/* Prev / Next arrows */}
       {banners.length > 1 && (
@@ -118,10 +107,7 @@ export default function BannerCarousel() {
               key={i}
               onClick={() => setCurrent(i)}
               className="h-2 rounded-full transition-all duration-300 bg-white"
-              style={{
-                width: i === current ? "24px" : "8px",
-                opacity: i === current ? 1 : 0.5,
-              }}
+              style={{ width: i === current ? "24px" : "8px", opacity: i === current ? 1 : 0.5 }}
             />
           ))}
         </div>

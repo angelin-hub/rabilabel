@@ -104,3 +104,26 @@ body {
 .admin-btn {
   @apply px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 active:scale-95;
 }
+
+/* ── Hero Banner Carousel ── */
+.hero-banner {
+  position: relative;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.hero-banner img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-width: 768px) {
+  .hero-banner img {
+    width: 100%;
+    height: auto;
+  }
+}
