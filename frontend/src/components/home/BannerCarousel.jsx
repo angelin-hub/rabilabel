@@ -43,42 +43,23 @@ export default function BannerCarousel() {
         key={banner._id || current}
       />
 
-      {/* Text overlay */}
-      {(banner.title || banner.subtitle || banner.buttonText) && (
-        <div className="absolute inset-0 flex items-center justify-end pointer-events-none">
-          <div
-            className="mr-6 sm:mr-14 lg:mr-24 max-w-[45%] sm:max-w-xs flex flex-col gap-2 sm:gap-3 text-right pointer-events-auto"
-            style={{ color: banner.textColor || "#ffffff" }}
-          >
-            {banner.title && (
-              <h2
-                className="font-display text-xl sm:text-3xl lg:text-5xl font-bold leading-tight drop-shadow-lg"
-                style={{ color: banner.textColor || "#ffffff" }}
-              >
-                {banner.title}
-              </h2>
-            )}
-            {banner.subtitle && (
-              <p
-                className="text-xs sm:text-sm lg:text-base opacity-90 drop-shadow"
-                style={{ color: banner.textColor || "#ffffff" }}
-              >
-                {banner.subtitle}
-              </p>
-            )}
-            {banner.buttonText && (
-              <div className="flex justify-end mt-1">
-                <Link
-                  to={banner.buttonLink || "/shop"}
-                  className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
-                  style={{ backgroundColor: banner.textColor || "#ffffff", color: "#1a1a1a" }}
-                >
-                  {banner.buttonText} →
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
+      {/* Invisible clickable overlay — sits exactly over the printed "Shop Now" button in the image */}
+      {banner.buttonText && (
+        <Link
+          to={banner.buttonLink || "/shop"}
+          className="absolute z-10"
+          style={{
+            bottom: "10%",
+            right: "6%",
+            width: "20%",
+            height: "10%",
+            borderRadius: "9999px",
+            backgroundColor: "transparent",
+            cursor: "pointer",
+          }}
+          aria-label={banner.buttonText}
+          title={banner.buttonText}
+        />
       )}
 
       {/* Prev / Next arrows */}
