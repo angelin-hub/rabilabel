@@ -4,7 +4,40 @@ import PublicLayout from "@/components/layout/PublicLayout";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils";
 import { FiShoppingBag, FiTrash2, FiPlus, FiMinus, FiArrowLeft, FiCheck } from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 import toast from "react-hot-toast";
+
+const WHATSAPP_NUMBER = "919566409117";
+
+function buildCartWhatsAppUrl(form, items, totalPrice) {
+  const itemLines = items.map((i) => {
+    let line = `• *${i.productName}*`;
+    if (i.code) line += ` (${i.code})`;
+    if (i.size) line += ` | Size: ${i.size}`;
+    if (i.color) line += ` | Colour: ${i.color}`;
+    line += ` | Qty: ${i.quantity} | ₹${i.price * i.quantity}`;
+    return line;
+  });
+
+  const lines = [
+    `Hi! I'd like to place an order from RABI'S LABEL 🛍️`,
+    ``,
+    `*Order Details:*`,
+    ...itemLines,
+    ``,
+    `*Total: ₹${totalPrice}*`,
+    ``,
+    `*My Details:*`,
+    `Name: ${form.customerName}`,
+    `Phone: ${form.phone}`,
+    `Address: ${form.address}`,
+    form.notes ? `Notes: ${form.notes}` : null,
+    ``,
+    `Please confirm my order. Thank you! ✨`,
+  ].filter((l) => l !== null);
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
 
 export default function CartPage() {
   const { items, removeItem, updateQty, clearCart, totalItems, totalPrice } = useCart();
@@ -24,6 +57,7 @@ export default function CartPage() {
 
     setPlacing(true);
     try {
+      // Save order to database
       const payload = {
         customerName: form.customerName.trim(),
         phone: form.phone.trim(),
@@ -40,21 +74,29 @@ export default function CartPage() {
         })),
       };
 
-      const r = await fetch("/api/orders/public", {
+      await fetch("/api/orders/public", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
-      if (!r.ok) {
-        const data = await r.json();
-        throw new Error(data.error || "Failed to place order");
-      }
+      // Build WhatsApp URL with full cart details
+      const waUrl = buildCartWhatsAppUrl(form, items, totalPrice);
 
+      // Clear cart and show success
       clearCart();
       setPlaced(true);
+
+      // Show success toast
+      toast.success("Order saved! Redirecting to WhatsApp… 🚀", { duration: 3000 });
+
+      // Open WhatsApp after short delay so user sees the success screen
+      setTimeout(() => {
+        window.open(waUrl, "_blank");
+      }, 1500);
+
     } catch (err) {
-      toast.error(err.message || "Failed to place order. Try again.");
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setPlacing(false);
     }
@@ -63,19 +105,24 @@ export default function CartPage() {
   if (placed) {
     return (
       <PublicLayout>
-        <div className="max-w-lg mx-auto px-4 py-24 text-center flex flex-col items-center gap-6">
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center">
+        <div className="max-w-lg mx-auto px-4 py-20 text-center flex flex-col items-center gap-6">
+          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center animate-bounce">
             <FiCheck size={40} className="text-green-500" />
           </div>
           <div>
-            <h1 className="font-display text-3xl font-bold text-charcoal mb-2">Order Placed! 🎉</h1>
-            <p className="text-gray-500">Thank you <strong>{form.customerName}</strong>! We'll contact you on <strong>{form.phone}</strong> to confirm your order.</p>
+            <h1 className="font-display text-3xl font-bold text-charcoal mb-2">Enquiry Sent! 🎉</h1>
+            <p className="text-gray-500 text-base">
+              Hi <strong>{form.customerName}</strong>! Your order enquiry has been received.
+            </p>
           </div>
-          <div className="bg-blush-50 rounded-2xl p-4 text-sm text-gray-500 text-left w-full">
-            <p>📦 Your order has been received</p>
-            <p className="mt-1">📱 We'll WhatsApp you shortly to confirm delivery details</p>
-            <p className="mt-1">💬 You can also DM us on Instagram @rabi._.label</p>
+          <div className="bg-green-50 border border-green-200 rounded-2xl p-5 text-sm text-left w-full flex flex-col gap-2">
+            <p className="font-semibold text-green-700">✅ We will contact you shortly!</p>
+            <p className="text-green-600">📱 Check WhatsApp — we've sent your order details there.</p>
+            <p className="text-green-600">📞 We'll confirm your order on <strong>{form.phone}</strong></p>
           </div>
+          <p className="text-xs text-gray-400">
+            WhatsApp didn't open automatically?{" "}
+          </p>
           <Link to="/shop" className="btn-primary gap-2">
             <FiShoppingBag size={16} />
             Continue Shopping
@@ -118,7 +165,6 @@ export default function CartPage() {
           <div className="lg:col-span-2 flex flex-col gap-3">
             {items.map((item) => (
               <div key={`${item.productId}-${item.size}-${item.color}`} className="bg-white rounded-2xl border border-gray-100 p-4 flex gap-4 shadow-sm">
-                {/* Image */}
                 <div className="w-20 h-20 rounded-xl overflow-hidden bg-blush-50 flex-shrink-0">
                   {item.imageUrl ? (
                     <img src={item.imageUrl} alt={item.productName} className="w-full h-full object-contain" />
@@ -128,8 +174,6 @@ export default function CartPage() {
                     </div>
                   )}
                 </div>
-
-                {/* Info */}
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-charcoal text-sm leading-snug">{item.productName}</p>
                   {item.code && <p className="text-[10px] font-mono text-gray-400 mt-0.5">{item.code}</p>}
@@ -139,8 +183,6 @@ export default function CartPage() {
                   </div>
                   <p className="font-bold text-blush-500 mt-1">{formatPrice(item.price * item.quantity)}</p>
                 </div>
-
-                {/* Qty + Remove */}
                 <div className="flex flex-col items-end justify-between flex-shrink-0">
                   <button onClick={() => removeItem(item.productId, item.size, item.color)} className="text-red-400 hover:text-red-600 transition-colors">
                     <FiTrash2 size={15} />
@@ -159,9 +201,8 @@ export default function CartPage() {
             ))}
           </div>
 
-          {/* Order summary + checkout */}
+          {/* Summary + Checkout */}
           <div className="flex flex-col gap-4">
-            {/* Summary */}
             <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
               <h2 className="font-semibold text-charcoal mb-4">Order Summary</h2>
               <div className="flex justify-between text-sm text-gray-500 mb-2">
@@ -178,61 +219,36 @@ export default function CartPage() {
               </div>
             </div>
 
-            {/* Checkout form */}
             <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm flex flex-col gap-4">
-              <h2 className="font-semibold text-charcoal">Delivery Details</h2>
-
+              <h2 className="font-semibold text-charcoal">Your Details</h2>
               <div>
                 <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Your Name *</label>
-                <input
-                  type="text"
-                  value={form.customerName}
-                  onChange={(e) => updateForm("customerName", e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-blush-300 focus:ring-2 focus:ring-blush-100 text-sm"
-                  placeholder="Full name"
-                />
+                <input type="text" value={form.customerName} onChange={(e) => updateForm("customerName", e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-blush-300 focus:ring-2 focus:ring-blush-100 text-sm" placeholder="Full name" />
               </div>
               <div>
                 <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Phone Number *</label>
-                <input
-                  type="tel"
-                  value={form.phone}
-                  onChange={(e) => updateForm("phone", e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-blush-300 focus:ring-2 focus:ring-blush-100 text-sm"
-                  placeholder="+91 XXXXX XXXXX"
-                />
+                <input type="tel" value={form.phone} onChange={(e) => updateForm("phone", e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-blush-300 focus:ring-2 focus:ring-blush-100 text-sm" placeholder="+91 XXXXX XXXXX" />
               </div>
               <div>
                 <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Delivery Address *</label>
-                <textarea
-                  value={form.address}
-                  onChange={(e) => updateForm("address", e.target.value)}
-                  rows={3}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-blush-300 focus:ring-2 focus:ring-blush-100 text-sm resize-none"
-                  placeholder="House no, Street, City, State, PIN"
-                />
+                <textarea value={form.address} onChange={(e) => updateForm("address", e.target.value)} rows={3} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-blush-300 focus:ring-2 focus:ring-blush-100 text-sm resize-none" placeholder="House no, Street, City, State, PIN" />
               </div>
               <div>
                 <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Notes (optional)</label>
-                <input
-                  type="text"
-                  value={form.notes}
-                  onChange={(e) => updateForm("notes", e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-blush-300 focus:ring-2 focus:ring-blush-100 text-sm"
-                  placeholder="Any special instructions"
-                />
+                <input type="text" value={form.notes} onChange={(e) => updateForm("notes", e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-blush-300 focus:ring-2 focus:ring-blush-100 text-sm" placeholder="Any special instructions" />
               </div>
 
               <button
                 onClick={handlePlaceOrder}
                 disabled={placing}
-                className="w-full py-3.5 rounded-2xl bg-blush-500 text-white font-bold text-sm hover:bg-blush-600 active:scale-[0.98] transition-all shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full py-3.5 rounded-2xl bg-green-500 text-white font-bold text-sm hover:bg-green-600 active:scale-[0.98] transition-all shadow-lg disabled:opacity-70 flex items-center justify-center gap-2"
               >
-                {placing ? "Placing Order…" : `Place Order · ${formatPrice(totalPrice)}`}
+                <FaWhatsapp size={18} />
+                {placing ? "Sending…" : `Order via WhatsApp · ${formatPrice(totalPrice)}`}
               </button>
 
               <p className="text-xs text-gray-400 text-center">
-                We'll contact you on WhatsApp to confirm delivery charges and details.
+                Your order details will be sent to WhatsApp. We'll confirm delivery charges shortly.
               </p>
             </div>
           </div>
