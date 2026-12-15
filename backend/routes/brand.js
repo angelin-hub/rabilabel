@@ -67,13 +67,23 @@ router.post("/banners", requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const banner = req.body || {};
-    const settings = await BrandSettings.findOneAndUpdate(
-      {},
-      { $push: { banners: banner } },
-      { new: true, upsert: true }
-    );
+    // Use $set with $push to ensure banners array is initialized if missing
+    let settings = await BrandSettings.findOne();
+    if (!settings) {
+      settings = await BrandSettings.create({ banners: [banner] });
+    } else {
+      if (!settings.banners) {
+        await BrandSettings.updateOne({}, { $set: { banners: [] } });
+      }
+      await BrandSettings.updateOne(
+        { _id: settings._id },
+        { $push: { banners: banner } }
+      );
+      settings = await BrandSettings.findById(settings._id);
+    }
     return res.json({ settings: settings.toObject() });
   } catch (err) {
+    console.error("Banner POST error:", err);
     return res.status(500).json({ error: String(err) });
   }
 });
