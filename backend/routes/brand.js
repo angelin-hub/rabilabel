@@ -66,8 +66,15 @@ router.put("/", requireAdmin, async (req, res) => {
 router.post("/banners", requireAdmin, async (req, res) => {
   try {
     await connectDB();
-    const banner = req.body || {};
-    // Use $set with $push to ensure banners array is initialized if missing
+    const { imageDataUrl, ...rest } = req.body || {};
+    const banner = { ...rest };
+
+    if (imageDataUrl) {
+      const { url, publicId } = await uploadImage(imageDataUrl, "rabis-label/banners");
+      banner.imageUrl = url;
+      banner.imagePublicId = publicId;
+    }
+
     let settings = await BrandSettings.findOne();
     if (!settings) {
       settings = await BrandSettings.create({ banners: [banner] });
@@ -75,10 +82,7 @@ router.post("/banners", requireAdmin, async (req, res) => {
       if (!settings.banners) {
         await BrandSettings.updateOne({}, { $set: { banners: [] } });
       }
-      await BrandSettings.updateOne(
-        { _id: settings._id },
-        { $push: { banners: banner } }
-      );
+      await BrandSettings.updateOne({ _id: settings._id }, { $push: { banners: banner } });
       settings = await BrandSettings.findById(settings._id);
     }
     return res.json({ settings: settings.toObject() });
@@ -93,10 +97,24 @@ router.put("/banners/:bannerId", requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const { bannerId } = req.params;
-    const update = req.body || {};
+    const { imageDataUrl, ...rest } = req.body || {};
+    const update = { ...rest, _id: bannerId };
+
+    if (imageDataUrl) {
+      // Delete old image if exists
+      const existing = await BrandSettings.findOne({ "banners._id": bannerId });
+      const oldBanner = existing?.banners?.find(b => String(b._id) === bannerId);
+      if (oldBanner?.imagePublicId) {
+        await deleteResource(oldBanner.imagePublicId, "image").catch(console.error);
+      }
+      const { url, publicId } = await uploadImage(imageDataUrl, "rabis-label/banners");
+      update.imageUrl = url;
+      update.imagePublicId = publicId;
+    }
+
     const settings = await BrandSettings.findOneAndUpdate(
       { "banners._id": bannerId },
-      { $set: { "banners.$": { ...update, _id: bannerId } } },
+      { $set: { "banners.$": update } },
       { new: true }
     );
     return res.json({ settings: settings.toObject() });
@@ -110,6 +128,12 @@ router.delete("/banners/:bannerId", requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const { bannerId } = req.params;
+    // Delete image from Cloudinary if exists
+    const existing = await BrandSettings.findOne({ "banners._id": bannerId });
+    const oldBanner = existing?.banners?.find(b => String(b._id) === bannerId);
+    if (oldBanner?.imagePublicId) {
+      await deleteResource(oldBanner.imagePublicId, "image").catch(console.error);
+    }
     const settings = await BrandSettings.findOneAndUpdate(
       {},
       { $pull: { banners: { _id: bannerId } } },

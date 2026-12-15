@@ -1,14 +1,13 @@
 const mongoose = require("mongoose");
 
 const BannerSchema = new mongoose.Schema({
+  imageUrl: { type: String, default: null },
+  imagePublicId: { type: String, default: null },
   title: { type: String, default: "" },
   subtitle: { type: String, default: "" },
-  emoji: { type: String, default: "🎉" },
   buttonText: { type: String, default: "Shop Now" },
   buttonLink: { type: String, default: "/shop" },
-  bgFrom: { type: String, default: "#fce7f3" },
-  bgTo: { type: String, default: "#fdf2f8" },
-  textColor: { type: String, default: "#be185d" },
+  textColor: { type: String, default: "#ffffff" },
   active: { type: Boolean, default: true },
   order: { type: Number, default: 0 },
 });
