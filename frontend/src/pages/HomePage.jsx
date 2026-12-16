@@ -1,5 +1,6 @@
 import PublicLayout from "@/components/layout/PublicLayout";
 import BannerCarousel from "@/components/home/BannerCarousel";
+import PromoStrip from "@/components/home/PromoStrip";
 import HeroSection from "@/components/home/HeroSection";
 import NewArrivals from "@/components/home/NewArrivals";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
@@ -13,6 +14,7 @@ export default function HomePage() {
   return (
     <PublicLayout>
       <BannerCarousel />
+      <PromoStrip />
       <HeroSection />
       <NewArrivals />
       <FeaturedProducts />
