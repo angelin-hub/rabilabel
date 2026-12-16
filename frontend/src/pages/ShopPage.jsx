@@ -13,6 +13,7 @@ const CATEGORIES = [
   "T-shirts",
   "Baby Tees",
   "Oversized",
+  "Under ₹99",
   "Other",
 ];
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
@@ -27,7 +28,10 @@ export default function ShopPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(() => searchParams.get("search") || "");
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState(() => {
+    const cat = searchParams.get("category") || "All";
+    return CATEGORIES.includes(cat) ? cat : "All";
+  });
   const [size, setSize] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -38,7 +42,14 @@ export default function ShopPage() {
     setLoading(true);
     const params = new URLSearchParams();
     if (search) params.set("search", search);
-    if (category !== "All") params.set("category", category);
+
+    // "Under ₹99" is a price filter, not a real category
+    if (category === "Under ₹99") {
+      params.set("maxPrice", "99");
+    } else if (category !== "All") {
+      params.set("category", category);
+    }
+
     if (size) params.set("size", size);
     if (minPrice) params.set("minPrice", minPrice);
     if (maxPrice) params.set("maxPrice", maxPrice);
@@ -235,11 +246,15 @@ export default function ShopPage() {
           <EmptyState
             icon="🛍️"
             title={
-              search ? `No results for "${search}"` : "New collections coming soon ♡"
+              search ? `No results for "${search}"` :
+              category === "Under ₹99" ? "No products under ₹99 right now" :
+              "New collections coming soon ♡"
             }
             description={
               search
                 ? "Try a different search or browse all products."
+                : category === "Under ₹99"
+                ? "Check back soon for affordable styles!"
                 : "Products will appear here once uploaded by the admin."
             }
           />
