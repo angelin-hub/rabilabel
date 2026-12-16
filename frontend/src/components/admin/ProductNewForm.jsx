@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FiSave, FiPlus, FiX } from "react-icons/fi";
 
-const CATEGORIES = ["Crop Tops", "T-shirts", "Baby Tees", "Oversized", "Other"];
+const CATEGORIES = ["Crop Tops", "T-shirts", "Baby Tees", "Oversized", "Under ₹99", "Other"];
 const PRESET_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
 
 export default function ProductNewForm() {

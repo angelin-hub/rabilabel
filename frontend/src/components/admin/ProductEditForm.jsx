@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { compressImage } from "@/lib/imageUtils";
 import { FiPlus, FiX, FiUpload, FiTrash2, FiSave } from "react-icons/fi";
 
-const CATEGORIES = ["Crop Tops", "T-shirts", "Baby Tees", "Oversized", "Other"];
+const CATEGORIES = ["Crop Tops", "T-shirts", "Baby Tees", "Oversized", "Under ₹99", "Other"];
 const PRESET_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
 
 export default function ProductEditForm({ productId, initialData }) {

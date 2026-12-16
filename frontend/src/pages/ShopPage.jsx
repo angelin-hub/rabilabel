@@ -49,7 +49,6 @@ export default function ShopPage() {
     } else if (category !== "All") {
       params.set("category", category);
     }
-
     if (size) params.set("size", size);
     if (minPrice) params.set("minPrice", minPrice);
     if (maxPrice) params.set("maxPrice", maxPrice);
