@@ -3,6 +3,7 @@ import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import CartPage from "@/pages/CartPage";
+import OrdersPage from "@/pages/OrdersPage";
 import HomePage from "@/pages/HomePage";
 import ShopPage from "@/pages/ShopPage";
 import ProductDetailPage from "@/pages/ProductDetailPage";
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="/shop" element={<ShopPage />} />
           <Route path="/shop/:id" element={<ProductDetailPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/videos" element={<VideosPage />} />
           <Route path="/about" element={<AboutPage />} />

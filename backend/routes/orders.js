@@ -6,7 +6,32 @@ const { requireAdmin } = require("../middleware/auth");
 
 const router = express.Router();
 
-// ── PUBLIC: customers place orders from the website cart ──
+// ── PUBLIC: customers track their orders by phone number ──
+router.get("/track", async (req, res) => {
+  try {
+    await connectDB();
+    const { phone } = req.query;
+    if (!phone) return res.status(400).json({ error: "Phone number is required" });
+
+    // Clean phone — remove spaces, dashes, +91 prefix for flexible matching
+    const clean = String(phone).replace(/[\s\-\(\)]/g, "");
+    const last10 = clean.slice(-10);
+
+    const orders = await Order.find({
+      $or: [
+        { phone: { $regex: last10, $options: "i" } },
+        { phone: { $regex: clean, $options: "i" } },
+      ],
+    })
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean();
+
+    return res.json({ orders });
+  } catch (err) {
+    return res.status(500).json({ error: String(err) });
+  }
+});
 router.post("/public", async (req, res) => {
   try {
     await connectDB();
